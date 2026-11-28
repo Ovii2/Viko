@@ -1,0 +1,10 @@
+
+--------------------SĄSKAITA--------------------
+ 5 × Prancūziškas skrebutis                10.75€
+ 1 × Vaisių salotos                         2.69€
+ 1 × Arbata                                 0.85€
+
+Tarpinė suma                               14.29€
+Mokesčiai (21%)                             3.00€
+Galutinė suma                              17.29€
+

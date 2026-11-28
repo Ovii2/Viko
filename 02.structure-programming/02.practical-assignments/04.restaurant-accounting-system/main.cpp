@@ -14,6 +14,7 @@ using namespace std;
 
 const int MAX_MENU_ITEMS = 20;
 const int MAX_PORTIONS = 50;
+const double VAT_RATE = 0.21;
 
 struct menuItemType {
     string menuItem;
@@ -30,13 +31,13 @@ bool checkUserNumberInput() {
     return true;
 }
 
-void printGreeting() {
-    cout << '\n';
-    cout << string(20, '-') << "Sveiki atvykę į restoraną \"Doroklės masyvas\"" << string(20, '-') << "\n";
+void printTitle(ostream &out, string title) {
+    out << '\n';
+    out << string(20, '-') << title << string(20, '-') << "\n";
 }
 
 void showMenu(menuItemType menuList[], int itemCount) {
-    printGreeting();
+    printTitle(cout, "Sveiki atvykę į restoraną \"Doroklės masyvas\"");
     for (int i = 0; i < itemCount; ++i) {
         cout << format("{:>2}. {:<40}{:>6.2f}€\n", i + 1, menuList[i].menuItem, menuList[i].menuPrice);
     }
@@ -123,6 +124,51 @@ void takeOrder(menuItemType menuList[], int itemCount, int portions[]) {
     }
 }
 
+bool hasOrder(int portions[], int itemCount) {
+    for (int i = 0; i < itemCount; ++i) {
+        if (portions[i] > 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void writeReceipt(ostream &out, menuItemType menuList[], int itemCount, int portions[],
+                  double subtotal, double vat, double total) {
+    double vatPercent = VAT_RATE * 100;
+    printTitle(out, "SĄSKAITA");
+
+
+    for (int i = 0; i < itemCount; ++i) {
+        if (portions[i] == 0) {
+            continue;
+        }
+        double lineSum = portions[i] * menuList[i].menuPrice;
+        out << format("{:>4} {:<36}{:>7.2f}€\n", format("{} ×", portions[i]), menuList[i].menuItem, lineSum);
+    }
+    out << "\n";
+    out << format("{:<41}{:>7.2f}€\n", "Tarpinė suma", subtotal);
+    out << format("{:<41}{:>7.2f}€\n", format("Mokesčiai ({:.0f}%)", vatPercent), vat);
+    out << format("{:<41}{:>7.2f}€\n", "Galutinė suma", total);
+    out << "\n";
+}
+
+bool printCheck(menuItemType menuList[], int itemCount, int portions[]) {
+    double subtotal = 0;
+    for (int i = 0; i < itemCount; ++i) {
+        subtotal += portions[i] * menuList[i].menuPrice;
+    }
+    double vat = subtotal * VAT_RATE;
+    double total = subtotal + vat;
+    writeReceipt(cout, menuList, itemCount, portions, subtotal, vat, total);
+    ofstream fout("receipt.txt");
+    if (!fout.is_open()) {
+        return false;
+    }
+    writeReceipt(fout, menuList, itemCount, portions, subtotal, vat, total);
+    return fout ? true : false;
+}
+
 int main() {
     locale::global(locale("en_US.UTF-8"));
 
@@ -133,7 +179,6 @@ int main() {
 
     int portions[MAX_MENU_ITEMS] = {};
     menuItemType menuList[MAX_MENU_ITEMS];
-
     int itemCount = getData("menu.txt", menuList);
 
     if (itemCount == 0) {
@@ -141,5 +186,14 @@ int main() {
     }
     showMenu(menuList, itemCount);
     takeOrder(menuList, itemCount, portions);
+    if (!hasOrder(portions, itemCount)) {
+        cout << "Užsakymas tuščias, sąskaita nesudaroma.\n";
+        return 0;
+    }
+    if (!printCheck(menuList, itemCount, portions)) {
+        cout << "Nepavyko išsaugoti sąskaitos į failą receipt.txt\n";
+    } else {
+        cout << "Sąskaita sėkmingai išsaugota į receipt.txt\n";
+    }
     return 0;
 }
