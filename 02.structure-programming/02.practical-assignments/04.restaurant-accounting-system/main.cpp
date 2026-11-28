@@ -133,7 +133,7 @@ bool hasOrder(int portions[], int itemCount) {
     return false;
 }
 
-void writeReceipt(ostream &out, menuItemType menuList[], int itemCount, int portions[],
+void outputReceipt(ostream &out, menuItemType menuList[], int itemCount, int portions[],
                   double subtotal, double vat, double total) {
     double vatPercent = VAT_RATE * 100;
     printTitle(out, "SĄSKAITA");
@@ -160,12 +160,12 @@ bool printCheck(menuItemType menuList[], int itemCount, int portions[]) {
     }
     double vat = subtotal * VAT_RATE;
     double total = subtotal + vat;
-    writeReceipt(cout, menuList, itemCount, portions, subtotal, vat, total);
+    outputReceipt(cout, menuList, itemCount, portions, subtotal, vat, total);
     ofstream fout("receipt.txt");
     if (!fout.is_open()) {
         return false;
     }
-    writeReceipt(fout, menuList, itemCount, portions, subtotal, vat, total);
+    outputReceipt(fout, menuList, itemCount, portions, subtotal, vat, total);
     return fout ? true : false;
 }
 
