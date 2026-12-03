@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 4.4)
+cmake_minimum_required(VERSION 3.29.6)
 project(04_restaurant_accounting_system)
 
 set(CMAKE_CXX_STANDARD 23)
