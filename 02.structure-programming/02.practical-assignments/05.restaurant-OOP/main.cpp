@@ -86,7 +86,8 @@ MenuItem *getData(string filename, int &itemCount) {
             delete[] menuList;
             return nullptr;
         }
-        menuList[i] = MenuItem(name, price);
+        menuList[i].setName(name);
+        menuList[i].setPrice(price);
     }
 
     itemCount = count;
