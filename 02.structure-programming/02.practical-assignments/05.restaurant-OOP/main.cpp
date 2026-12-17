@@ -5,12 +5,12 @@
 #include <locale>
 #include <limits>
 
-#include "MenuItem.h"
-
 #ifdef _WIN32
 #define NOMINMAX
 #include <windows.h>
 #endif
+
+#include "MenuItem.h"
 
 using namespace std;
 

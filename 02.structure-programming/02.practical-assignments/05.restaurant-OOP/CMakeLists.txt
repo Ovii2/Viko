@@ -7,5 +7,5 @@ add_executable(05_restaurant_OOP main.cpp
         MenuItem.h)
 
 if (MSVC)
-    target_compile_options(04_restaurant_OOP PRIVATE /utf-8)
+    target_compile_options(05_restaurant_OOP PRIVATE /utf-8)
 endif ()
